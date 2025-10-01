@@ -18,6 +18,16 @@ config :nerves, :firmware, rootfs_overlay: "rootfs_overlay"
 
 config :nerves, source_date_epoch: "1759322395"
 
+config :ui,
+  ecto_repos: [Ui.Repo]
+
+# Use Jason for JSON parsing in Phoenix
+config :phoenix, :json_library, Jason
+
+# we don't need a mailer for the demo
+config :ui, Ui.Mailer, adapter: Swoosh.Adapters.Local
+config :swoosh, :api_client, false
+
 if Mix.target() == :host do
   import_config "host.exs"
 else

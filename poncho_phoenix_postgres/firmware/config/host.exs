@@ -2,6 +2,17 @@ import Config
 
 # Add configuration that is only needed when running on the host here.
 
+config :ui, Ui.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "ui_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  pool_size: 10
+
+import_config "../../ui/config/config.exs"
+
 config :nerves_runtime,
   kv_backend:
     {Nerves.Runtime.KVBackend.InMemory,

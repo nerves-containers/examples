@@ -1,5 +1,27 @@
 import Config
 
+config :ui, UiWeb.Endpoint,
+  http: [port: 80],
+  adapter: Bandit.PhoenixAdapter,
+  cache_static_manifest: "priv/static/cache_manifest.json",
+  secret_key_base: "tUlKI+f0FBNjIsFi+ft0fY5AOS2KmKPDCkab4qPXQtfzaJP8a/H7zRD5oIh+x390",
+  live_view: [signing_salt: "B0XcD3IyBh96vlvvk"],
+  check_origin: false,
+  # Start the server since we're running in a release instead of through `mix`
+  server: true,
+  render_errors: [
+    formats: [html: UiWeb.ErrorHTML, json: UiWeb.ErrorJSON],
+    layout: false
+  ],
+  pubsub_server: Ui.PubSub,
+  # Nerves root filesystem is read-only, so disable the code reloader
+  code_reloader: false
+
+config :ui, Ui.Repo,
+  url: "ecto://postgres:postgres@127.0.0.1:5432/phoenix",
+  pool_size: 5,
+  show_sensitive_data_on_connection_error: true
+
 # Use Ringlogger as the logger backend and remove :console.
 # See https://hexdocs.pm/ring_logger/readme.html for more information on
 # configuring ring_logger.
