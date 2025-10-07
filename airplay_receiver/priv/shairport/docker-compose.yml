@@ -1,0 +1,17 @@
+services:
+  airplay:
+    image: app
+    pull_policy: never
+    privileged: true
+    restart: always
+    devices:
+      - /dev/snd
+    network_mode: host
+    # You can change the AirPlay device name below.
+    # We log the possible sound card names when starting.
+    # You can manually choose one by setting
+    #   
+    #   config :airplay_receiver, card: NAME
+    #
+    # command: -a nerves-airplay -- -d hw:${AIRPLAY_AUDIO_DEVICE} -c PCM
+    command: -- -d hw:${AIRPLAY_AUDIO_DEVICE} -c PCM
