@@ -1,12 +1,13 @@
 import Config
 
 config :ui, UiWeb.Endpoint,
+  url: [host: "nerves-vm.steffend.me", port: 443, scheme: "https"],
   http: [port: 80],
+  https: [port: 443],
   adapter: Bandit.PhoenixAdapter,
   cache_static_manifest: "priv/static/cache_manifest.json",
   secret_key_base: "tUlKI+f0FBNjIsFi+ft0fY5AOS2KmKPDCkab4qPXQtfzaJP8a/H7zRD5oIh+x390",
   live_view: [signing_salt: "B0XcD3IyBh96vlvvk"],
-  check_origin: false,
   # Start the server since we're running in a release instead of through `mix`
   server: true,
   render_errors: [
@@ -39,7 +40,10 @@ config :shoehorn, init: [:nerves_runtime, :nerves_pack]
 # configuring erlinit.
 
 # Advance the system clock on devices without real-time clocks.
-config :nerves, :erlinit, update_clock: true
+config :nerves, :erlinit,
+  update_clock: true,
+  ctty: "tty1",
+  env: "SITE_ENCRYPT_DB=/data/site_encrypt_db;CERT_MODE=production"
 
 # Configure the device for SSH IEx prompt access and firmware updates
 #
