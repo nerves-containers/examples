@@ -14,7 +14,7 @@ defmodule Firmware.Database do
   @doc false
   def start_link do
     case NervesContainers.Compose.run(
-           ["up", "-d"],
+           ["up", "-d", "--wait"],
            Application.app_dir(:firmware, "priv/db")
          ) do
       {_, 0} ->

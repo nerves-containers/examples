@@ -51,11 +51,10 @@ defmodule Firmware.MixProject do
 
       # Dependencies for all targets except :host
       {:nerves_pack, "~> 0.7.1", targets: @all_targets},
-      {:nerves_system_shell, github: "nerves-containers/nerves_system_shell"},
+      {:nerves_ssh_system_shell,
+       github: "nerves-containers/nerves_ssh_system_shell", targets: @all_targets},
       {:nerves_containers,
-       github: "nerves-containers/nerves_containers",
-       branch: "development",
-       runtime: Mix.target() != :host},
+       github: "nerves-containers/nerves_containers", branch: "development", targets: @all_targets},
 
       # Poncho dependencies
       # See https://embedded-elixir.com/post/2017-05-19-poncho-projects
@@ -66,10 +65,18 @@ defmodule Firmware.MixProject do
       # bumps to Nerves systems. Since these include Linux kernel and Erlang
       # version updates, please review their release notes in case
       # changes to your application are needed.
+      {:nerves_containers_rpi4,
+       github: "nerves-containers/nerves_containers_rpi4",
+       tag: "v1.31.4",
+       targets: :rpi4},
       {:nerves_containers_qemu_aarch64,
        github: "nerves-containers/nerves_containers_qemu_aarch64",
-       tag: "v0.1.1",
-       targets: :qemu_aarch64}
+       tag: "v0.2.0",
+       targets: :qemu_aarch64},
+      {:nerves_containers_x86_64,
+       github: "nerves-containers/nerves_containers_x86_64",
+       tag: "v1.31.4",
+       targets: :x86_64}
     ]
   end
 

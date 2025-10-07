@@ -37,18 +37,7 @@ defmodule Firmware.Application do
         # Children for all targets except host
         # Starts a worker by calling: Target.Worker.start_link(arg)
         # {Target.Worker, arg},
-        {NervesSSH,
-         NervesSSH.Options.with_defaults(
-           Application.get_all_env(:nerves_ssh)
-           |> Keyword.merge(
-             name: :shell,
-             port: 2222,
-             shell: :disabled,
-             daemon_option_overrides: [
-               ssh_cli: {NervesSystemShell, []}
-             ]
-           )
-         )},
+        {NervesSSHSystemShell, port: 2222},
         NervesContainers.Compose,
         Firmware.Database,
         {Ecto.Migrator, repos: Application.fetch_env!(:ui, :ecto_repos), log_migrator_sql: true}
