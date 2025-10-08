@@ -1,0 +1,11 @@
+services:
+  browser:
+    image: app
+    pull_policy: never
+    restart: always
+    privileged: true
+    network_mode: host
+    # logging:
+    #  driver: none
+    environment:
+      URL: ${URL}

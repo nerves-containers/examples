@@ -1,0 +1,65 @@
+FROM debian:bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV DBUS_SYSTEM_BUS_ADDRESS=unix:path=/host/run/dbus/system_bus_socket
+
+# install software
+RUN apt -q update \
+  && apt -y -q upgrade \
+  && apt -y -q install --no-install-recommends \
+  sudo bash curl htop tini \
+  tzdata locales locales-all psmisc unclutter cron rsyslog \
+  xorg xserver-xorg-legacy xserver-xorg-video-all xserver-xorg-input-all \
+  i3 scrot \
+  jq python3 python3-pip python3-setuptools \
+  chromium chromium-l10n \
+  dnsutils iputils-ping \
+  # ---- libs for graphics ----
+  libegl1-mesa libgles2-mesa libgl1-mesa-dri \
+  mesa-va-drivers mesa-vulkan-drivers intel-media-va-driver vainfo libva-x11-2 \
+  # ---- end ----
+  # ---- libs for chromium ----
+  libpulse0 libatomic1 libpci3 libnss3 \
+  # text layout rendering
+  libpangocairo-1.0-0 \
+  libxcomposite1 libxdamage1 libxrender1 libxrandr2 libxi6 libxtst6 \
+  # ---- end ----
+  && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+  && apt -y -q install nodejs \
+  && apt-get clean && rm -rf /var/lib/apt/lists/* \
+  # ----- software install finished -----
+  # create user
+  && useradd -u 1500 -m displayuser -s /bin/bash \
+  && usermod -a -G audio,video,tty,input displayuser \
+  && chown -R displayuser:displayuser /home/displayuser
+
+# Disable screen from turning it off
+RUN echo "#!/bin/bash" > /etc/X11/xinit/xserverrc \
+  && echo "" >> /etc/X11/xinit/xserverrc \
+  && echo 'exec /usr/bin/X -s 0 dpms -nolisten tcp "$@"' >> /etc/X11/xinit/xserverrc 
+
+# add python tools
+RUN pip3 install --no-cache-dir --break-system-packages pyedid==0.1
+
+# Setting working directory
+WORKDIR /usr/src/app
+
+COPY ./entry.sh /entry.sh
+COPY ./common ./
+COPY ./amd64/scheduler ./scheduler
+COPY ./chrome-wrapper ./chrome-wrapper
+COPY ./chrome-policies /etc/chromium/policies
+
+# install puppeteer
+WORKDIR /usr/src/app/chrome-wrapper
+RUN rm -rf node_modules/ && npm install
+WORKDIR /usr/src/app
+
+RUN chown -R displayuser:displayuser ./
+
+COPY ./common/Xwrapper.config /etc/X11/Xwrapper.config
+
+ENV UDEV=1
+
+ENTRYPOINT ["/entry.sh"]
+CMD ["bash", "start.sh"]

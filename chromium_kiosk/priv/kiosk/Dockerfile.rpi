@@ -1,0 +1,55 @@
+FROM debian:bookworm
+
+RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        gnupg bash curl ca-certificates \
+    && echo "deb http://archive.raspberrypi.org/debian bookworm main ui" >>  /etc/apt/sources.list.d/raspi.list \
+    # && sh -c 'echo "Package: *\nPin: release o=Raspberry Pi Foundation\nPin-Priority: 1000" >> /etc/apt/preferences.d/raspi' \
+	&& apt-key adv --batch --keyserver keyserver.ubuntu.com  --recv-key 0x82B129927FA3303E \
+    && apt-get update \
+    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        tini \
+        tzdata locales cron rsyslog \
+        xorg xserver-xorg-input-evdev xserver-xorg-legacy xserver-xorg-video-fbdev i3 \
+        chromium chromium-l10n pulseaudio \
+        unclutter htop \
+        jq python3 python3-pip cec-utils iputils-ping \
+        nodejs \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y install libgles2-mesa \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m displayuser -s /bin/bash \
+  && usermod -a -G audio,video,tty displayuser \
+  && chown -R displayuser:displayuser /home/displayuser
+
+# Disable screen from turning it off
+RUN echo "#!/bin/bash" > /etc/X11/xinit/xserverrc \
+  && echo "" >> /etc/X11/xinit/xserverrc \
+  && echo 'exec /usr/bin/X -s 0 dpms -nolisten tcp "$@"' >> /etc/X11/xinit/xserverrc 
+
+# add python tools
+RUN pip3 install --no-cache-dir --break-system-packages pyedid==0.1
+
+# Setting working directory
+WORKDIR /usr/src/app
+
+COPY ./entry.sh /entry.sh
+COPY ./common ./
+COPY ./rpi/scheduler ./scheduler
+COPY ./chrome-wrapper ./chrome-wrapper
+
+# install puppeteer
+WORKDIR /usr/src/app/chrome-wrapper
+RUN rm -rf node_modules/ && npm install
+WORKDIR /usr/src/app
+
+RUN chown -R displayuser:displayuser ./
+
+COPY ./common/Xwrapper.config /etc/X11/Xwrapper.config
+
+ENV UDEV=1
+
+ENTRYPOINT ["/entry.sh"]
+CMD ["bash", "start.sh"]
